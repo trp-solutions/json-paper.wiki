@@ -41,8 +41,8 @@ Commands related to framebuffer clearing and region operations.
 
 | Command | Description |
 |---|---|
-| [clear](clear) | Clears the entire display |
-| [clear_window](clear_window) | Clears a rectangular region |
+| [clear](Clear) | Clears the entire display |
+| [clear_window](Clear-Window) | Clears a rectangular region |
 
 ---
 
@@ -52,10 +52,10 @@ Commands used for drawing geometric primitives.
 
 | Command | Description |
 |---|---|
-| [draw_point](draw_point) | Draws a pixel or block |
-| [draw_line](draw_line) | Draws a line between two points |
-| [draw_rectangle](draw_rectangle) | Draws a rectangle |
-| [draw_circle](draw_circle) | Draws a circle |
+| [draw_point](Draw-Point) | Draws a pixel or block |
+| [draw_line](Draw-Line) | Draws a line between two points |
+| [draw_rectangle](Draw-Rectangle) | Draws a rectangle |
+| [draw_circle](Draw-Circle) | Draws a circle |
 
 ---
 
@@ -65,7 +65,7 @@ Commands used for rendering text and numeric values.
 
 | Command | Description |
 |---|---|
-| [draw_string](draw_string) | Draws a text string |
+| [draw_string](Draw-String) | Draws a text string |
 
 ---
 
@@ -75,7 +75,7 @@ Commands related to indexed image rendering.
 
 | Command | Description |
 |---|---|
-| [draw_image](draw_image) | Draws a packed indexed image |
+| [draw_image](Draw-Image) | Draws a packed indexed image |
 
 ---
 
