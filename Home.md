@@ -20,7 +20,7 @@ Features:
 
 # Getting Started
 
-- [Protocol Structure](Protocol-Structure)
+- [Protocol Overview](Protocol-Overview)
 - [Color Palette](Color-Palette)
 
 ---
