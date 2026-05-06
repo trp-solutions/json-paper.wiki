@@ -2,9 +2,7 @@
 
 The JSON Drawing Protocol uses a fixed indexed color palette for rendering operations.
 
-Colors are represented internally using palette indexes rather than full RGB values.
-
-This approach simplifies rendering implementations and reduces memory requirements for embedded systems.
+Colors are represented internally using palette indexes.
 
 ---
 
