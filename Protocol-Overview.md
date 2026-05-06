@@ -87,26 +87,11 @@ See:
 
 # Supported Commands
 
-## Display
+For a complete list of supported drawing commands and their documentation, 
 
-- [clear](clear)
-- [clear_window](clear_window)
+See:
 
-## Primitives
-
-- [draw_point](draw_point)
-- [draw_line](draw_line)
-- [draw_rectangle](draw_rectangle)
-- [draw_circle](draw_circle)
-
-## Text
-
-- [draw_string](draw_string)
-- [draw_num](draw_num)
-
-## Images
-
-- [draw_image](draw_image)
+- [Command Reference](Command-Reference)
 
 ---
 
