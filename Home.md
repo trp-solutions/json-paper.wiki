@@ -21,6 +21,7 @@ Features:
 # Getting Started
 
 - [Protocol Overview](Protocol-Overview)
+- [Command Reference](Command-Reference)
 - [Color Palette](Color-Palette)
 
 ---
