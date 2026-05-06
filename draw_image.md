@@ -58,18 +58,6 @@ See:
 
 ---
 
-# Coordinate Example
-
-```text
-(x,y) ┌────────────────┐
-      │                │
-      │     IMAGE      │
-      │                │
-      └────────────────┘
-```
-
----
-
 # Renderer Recommendations
 
 Renderers should:
