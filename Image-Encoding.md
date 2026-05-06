@@ -17,7 +17,7 @@ Images use:
 
 The encoded image data is used by:
 
-- [draw_image](draw_image)
+- [draw_image](Draw-Image)
 
 ---
 
@@ -200,7 +200,7 @@ Base64 encoding increases payload size slightly.
 
 # Related Pages
 
-- [draw_image](draw_image)
+- [draw_image](Draw-Image)
 - [Color Palette](Color-Palette)
 - [Protocol Overview](Protocol-Overview)
 - [Protocol Structure](Protocol-Structure)
