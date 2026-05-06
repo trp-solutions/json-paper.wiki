@@ -66,7 +66,6 @@ Commands used for rendering text and numeric values.
 | Command | Description |
 |---|---|
 | [draw_string](draw_string) | Draws a text string |
-| [draw_num](draw_num) | Draws a numeric value |
 
 ---
 
