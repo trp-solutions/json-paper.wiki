@@ -116,4 +116,4 @@ Current protocol version:
 
 - [Protocol Overview](Protocol-Overview)
 - [Image Encoding](Image-Encoding)
-- [draw_image](draw_image)
+- [draw_image](Draw-Image)
