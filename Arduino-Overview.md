@@ -54,7 +54,7 @@ flowchart TD
 
 # Main Loop
 
-The loop() function is the central controller of the application. It continuously evaluates the current device state and determines which actions should be performed.
+The `loop()` function is the central controller of the application. It continuously evaluates the current device state and determines which actions should be performed.
 
 Its responsibilities include:
 
@@ -88,7 +88,7 @@ flowchart TD
 
 # ButtonClick
 
-The ButtonClick() function monitors the state of the physical configuration button.
+The `ButtonClick()` function monitors the state of the physical configuration button.
 
 When the button is released, the device enters configuration mode, clears the current connection state, and disconnects from WiFi. This allows new WiFi credentials to be configured through the access point web interface.
 
@@ -116,7 +116,7 @@ flowchart TD
 
 # Display Update Process
 
-The updateDisplay() function is responsible for retrieving content from the server and rendering it on the e-paper display.
+The `updateDisplay()` function is responsible for retrieving content from the server and rendering it on the e-paper display.
 
 The process consists of:
 
