@@ -1,3 +1,16 @@
+The device can operate in two modes:
+
+Normal Mode - Connects to a configured WiFi network and periodically updates the display.
+Configuration Mode - Creates a WiFi access point and web interface that allows users to configure WiFi credentials.
+
+---
+
+# System Startup Flow
+
+The following diagram illustrates the overall startup process of the device.
+
+After power on, the device either enters configuration mode when the button is pressed or attempts to connect using previously saved WiFi credentials. Once connected, the display update process begins.
+
 ```mermaid
 flowchart TD
     A[loop] --> B{canClickBtn?}
@@ -37,6 +50,20 @@ flowchart TD
     M --> K
 ```
 
+---
+
+# Main Loop
+
+The loop() function is the central controller of the application. It continuously evaluates the current device state and determines which actions should be performed.
+
+Its responsibilities include:
+
+- Handling button interactions.
+- Managing WiFi connectivity.
+- Triggering display refreshes.
+- Running the configuration access point.
+- Updating status LEDs.
+
 ```mermaid
 flowchart TD
     A[ButtonClick] --> B[Read button state]
@@ -57,6 +84,14 @@ flowchart TD
     G -->|No| I[Return]
 ```
 
+---
+
+# ButtonClick
+
+The ButtonClick() function monitors the state of the physical configuration button.
+
+When the button is released, the device enters configuration mode, clears the current connection state, and disconnects from WiFi. This allows new WiFi credentials to be configured through the access point web interface.
+
 ```mermaid
 flowchart TD
     A[Power On] --> B[Wait for Button]
@@ -76,6 +111,22 @@ flowchart TD
     H -->|No| I[LED Error State]
     H -->|Yes| L[updateDisplay]
 ```
+
+---
+
+# Display Update Process
+
+The updateDisplay() function is responsible for retrieving content from the server and rendering it on the e-paper display.
+
+The process consists of:
+
+- Fetching JSON from the configured endpoint.
+- Parsing the received JSON document.
+- Converting the JSON data into drawing commands.
+- Executing the generated drawing commands.
+- Updating the refresh timer.
+
+If the JSON request fails, the update process is aborted and an error is logged.
 
 ```mermaid
 flowchart TD
