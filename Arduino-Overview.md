@@ -13,6 +13,40 @@ After power on, the device either enters configuration mode when the button is p
 
 ```mermaid
 flowchart TD
+    A[Power On] --> B[Wait for Button]
+
+    B --> C{Button Pressed?}
+
+    C -->|Yes| D[Start Access Point]
+    D --> E[User enters WiFi credentials]
+    E --> F[Save credentials to EEPROM]
+
+    F --> G[Connect to WiFi]
+
+    C -->|No| G
+
+    G --> H{Connected?}
+
+    H -->|No| I[LED Error State]
+    H -->|Yes| L[updateDisplay]
+```
+
+---
+
+# Main Loop
+
+The `loop()` function is the central controller of the application. It continuously evaluates the current device state and determines which actions should be performed.
+
+Its responsibilities include:
+
+- Handling button interactions.
+- Managing WiFi connectivity.
+- Triggering display refreshes.
+- Running the configuration access point.
+- Updating status LEDs.
+
+```mermaid
+flowchart TD
     A[loop] --> B{canClickBtn?}
 
     B -->|Yes| C[ButtonClick]
@@ -52,17 +86,11 @@ flowchart TD
 
 ---
 
-# Main Loop
+# ButtonClick
 
-The `loop()` function is the central controller of the application. It continuously evaluates the current device state and determines which actions should be performed.
+The `ButtonClick()` function monitors the state of the physical configuration button.
 
-Its responsibilities include:
-
-- Handling button interactions.
-- Managing WiFi connectivity.
-- Triggering display refreshes.
-- Running the configuration access point.
-- Updating status LEDs.
+When the button is released, the device enters configuration mode, clears the current connection state, and disconnects from WiFi. This allows new WiFi credentials to be configured through the access point web interface.
 
 ```mermaid
 flowchart TD
@@ -82,34 +110,6 @@ flowchart TD
 
     G -->|Yes| H[canClickBtn = false]
     G -->|No| I[Return]
-```
-
----
-
-# ButtonClick
-
-The `ButtonClick()` function monitors the state of the physical configuration button.
-
-When the button is released, the device enters configuration mode, clears the current connection state, and disconnects from WiFi. This allows new WiFi credentials to be configured through the access point web interface.
-
-```mermaid
-flowchart TD
-    A[Power On] --> B[Wait for Button]
-
-    B --> C{Button Pressed?}
-
-    C -->|Yes| D[Start Access Point]
-    D --> E[User enters WiFi credentials]
-    E --> F[Save credentials to EEPROM]
-
-    F --> G[Connect to WiFi]
-
-    C -->|No| G
-
-    G --> H{Connected?}
-
-    H -->|No| I[LED Error State]
-    H -->|Yes| L[updateDisplay]
 ```
 
 ---
