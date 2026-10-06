@@ -2,8 +2,6 @@
 
 JSON Paper displays server-generated JSON on a four-color, 792 × 272 e-paper display. The firmware and desktop emulator share drawing handlers; PHP and Java libraries build the JSON documents.
 
-This wiki documents **protocol 2.0**, checked against repository commit `09a375c` (October 4, 2026). Uncommitted local changes are outside this documentation baseline.
-
 ## Start here
 
 1. Follow [Hardware and Setup](Hardware-and-Setup) to wire and flash the ESP32-C5.
