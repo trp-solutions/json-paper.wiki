@@ -18,8 +18,6 @@ JSON Paper displays server-generated JSON on a four-color, 792 × 272 e-paper di
 - [Renderer Notes](Renderer-Notes)
 - [Versioning and migration](Versioning)
 
-Version 1.0 documents and `draw_string` are no longer supported. Start with the v2 examples and review the renderer limitations before relying on exact pixel alignment.
-
 ## Implementation references
 
 - [Arduino/src/e-paper/paper_command.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/e-paper/paper_command.cpp)
