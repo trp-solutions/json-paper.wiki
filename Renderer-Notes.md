@@ -1,236 +1,42 @@
-# Renderer Notes
+# Renderer notes
 
-This page describes general renderer behavior and implementation considerations for the JSON Drawing Protocol.
+The firmware and desktop emulator share the C++ drawing handlers and canvas. Their request parsers and display-refresh paths differ. This page records behavior at the documented commit, including known limitations.
 
-Renderer implementations may vary internally, but should remain protocol-compatible.
+## Ordering and state
 
----
+Commands run sequentially against a framebuffer. Later pixels replace earlier pixels. Transparency skips a pixel instead of blending. Rotation and mirroring change subsequent drawing; they do not transform content already present. `clear` fills the framebuffer.
 
-# Rendering Model
+The physical refresh creates a white framebuffer. An empty parsed command list skips the physical refresh. An unknown command can still leave a nonempty command list on the firmware, so do not treat a document containing only unknown commands as an intentional no-op.
 
-The protocol uses a sequential immediate rendering model.
+## Coordinates and bounds
 
-Commands are processed in array order:
+The normal canvas is 792 × 272 with a top-left origin. Bounds handling is not uniform:
 
-```text
-Command 1
-   ↓
-Command 2
-   ↓
-Command 3
-```
+- Points and pixels require an in-bounds anchor.
+- Lines and rectangles require both endpoints/corners in bounds.
+- Circles must fit their center/radius bounds entirely inside the display.
+- Pie sectors can cross edges and are clipped, but their center must be inside.
+- Images and text have their own pixel paths; avoid assuming all commands clip identically.
 
-Later commands may overwrite pixels produced by earlier commands.
+There are existing coordinate inconsistencies. `set_pixel` adds one to both coordinates. `clear_window` also shifts by one and uses exclusive ends. The 1×1 `around` point path compensates for its handler offset, while image pixels and text glyph pixels pass directly to that path and shift one pixel up and left. Pie sectors use direct pixel coordinates. These differences matter when aligning mixed primitives.
 
----
+The rotation setter changes the rotation field without swapping logical width and height. A 90° or 270° rotation can therefore clip on the rectangular canvas.
 
-# Framebuffer Behavior
+## Text
 
-Renderers typically operate directly on a framebuffer.
+See [Draw Text](Draw-Text) for field defaults and limitations. The current renderer wraps at glyph boundaries, does not implement ellipsis, and clips decorations differently from glyphs. Always specify an embedded family, currently `helvetica`.
 
-Characteristics:
+## Error handling
 
-- No retained scene graph
-- No layers
-- No object persistence
-- No z-index system
-- Immediate pixel modification
+Unknown commands are logged/skipped. Most primitive argument errors skip that command. Missing or incorrectly typed rich-text fields can cause the emulator parser to reject the whole document. Do not assume every malformed command allows later commands to render.
 
----
+## Verification
 
-# Coordinate System
+Use [Examples](Examples) with the [Emulator](Emulator) to inspect layout. The emulator cannot verify physical wiring, power behavior, panel refresh timing, or exact panel colors. Confirm those on hardware.
 
-The protocol uses a top-left origin coordinate system.
+## Implementation references
 
-```text
-(0,0) ─────────► X
-  │
-  ▼
-  Y
-```
-
-- X increases to the right
-- Y increases downward
-
----
-
-# Clipping
-
-Commands that draw outside display boundaries should be clipped safely.
-
-Recommended behavior:
-
-- Ignore out-of-bounds pixels
-- Continue rendering remaining pixels
-- Avoid framebuffer overflow
-
-Example:
-
-```text
-Framebuffer Area
-┌──────────────┐
-│              │
-│     Shape ───┼── clipped
-│              │
-└──────────────┘
-```
-
----
-
-# Transparency
-
-Transparency primarily applies to:
-
-- [draw_image](draw_image)
-
-Transparent pixels:
-
-- Are skipped
-- Do not overwrite framebuffer contents
-
-Transparent palette value:
-
-```text
-4
-```
-
----
-
-# Color Mapping
-
-Renderers may internally map protocol colors to:
-
-- Display-specific formats
-- RGB values
-- Grayscale values
-- Hardware palette entries
-
-Protocol color identifiers should remain consistent.
-
-See:
-
-- [Color Palette](Color-Palette)
-
----
-
-# Rasterization
-
-Rasterization behavior may vary slightly between implementations.
-
-Examples:
-
-- Line drawing algorithms
-- Circle rendering
-- Dotted line spacing
-- Font glyph rendering
-
-Minor visual differences are acceptable if command semantics remain consistent.
-
----
-
-# Text Rendering
-
-Font rendering is renderer-defined.
-
-Renderers may differ in:
-
-- Glyph spacing
-- Kerning
-- Character fallback
-- Unsupported character handling
-
-Unsupported characters may:
-
-- Be ignored
-- Render as placeholders
-- Render as blanks
-
----
-
-# Image Decoding
-
-Image rendering typically involves:
-
-```text
-Base64 Decode
-      ↓
-Binary Pixel Stream
-      ↓
-Nibble Unpacking
-      ↓
-Palette Lookup
-      ↓
-Framebuffer Rendering
-```
-
-See:
-
-- [Image Encoding](Image-Encoding)
-
----
-
-# Performance Considerations
-
-Embedded renderers may optimize:
-
-- Line rasterization
-- Rectangle fills
-- Font caching
-- Image decoding
-- Partial framebuffer updates
-
-Implementation-specific optimizations are allowed.
-
----
-
-# Error Handling
-
-Recommended renderer behavior:
-
-| Condition | Recommendation |
-|---|---|
-| Unknown command | Ignore command |
-| Invalid arguments | Ignore invalid fields |
-| Out-of-bounds drawing | Clip safely |
-| Invalid image data | Skip rendering |
-| Unsupported version | Reject payload |
-
-Renderers should attempt to continue processing valid commands whenever possible.
-
----
-
-# Memory Considerations
-
-Embedded implementations may have limited:
-
-- RAM
-- CPU performance
-- Framebuffer size
-- Bandwidth
-
-The protocol is intentionally designed to minimize:
-
-- Parsing complexity
-- Memory allocation
-- Rendering overhead
-
----
-
-# Compatibility
-
-Renderer implementations should aim for:
-
-- Deterministic rendering
-- Stable command behavior
-- Forward-compatible parsing
-- Graceful failure handling
-
----
-
-# Related Pages
-
-- [Protocol Overview](Protocol-Overview)
-- [Protocol Structure](Protocol-Structure)
-- [Color Palette](Color-Palette)
-- [Image Encoding](Image-Encoding)
-- [Command Reference](Command-Reference)
+- [Arduino/src/canvas/gui_paint.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/canvas/gui_paint.cpp)
+- [Arduino/src/e-paper/paper_command.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/e-paper/paper_command.cpp)
+- [Emulator/src/network/request.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Emulator/src/network/request.cpp)
+- [Arduino/Arduino.ino](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/Arduino.ino)

@@ -1,206 +1,43 @@
-# Image Encoding
+# Image encoding
 
-The JSON Drawing Protocol uses a compact indexed image format for image rendering operations.
+Images use a row-major stream of 4-bit palette indices, then Base64 encoding. Pixels are ordered left to right, top to bottom. There is no header or row padding.
 
-Images are transported as Base64 encoded packed pixel data.
-
----
-
-# Encoding Overview
-
-Images use:
-
-- Indexed colors
-- 4 bits per pixel
-- 2 pixels packed per byte
-- Base64 transport encoding
-
-The encoded image data is used by:
-
-- [draw_image](Draw-Image)
-
----
-
-# Pixel Format
-
-Each pixel is represented by a 4-bit palette index.
-
-| Bits | Description |
-|---|---|
-| 4 bits | One pixel |
-
-Because each pixel uses 4 bits:
-
-- 2 pixels fit inside 1 byte
-
----
-
-# Palette Values
-
-| Value | Meaning |
-|---|---|
-| 0 | black |
-| 1 | white |
-| 2 | yellow |
-| 3 | red |
-| 4 | transparent |
-
-See:
-
-- [Color Palette](Color-Palette)
-
----
-
-# Byte Packing
-
-Each byte stores two pixels.
-
-Example:
+Each byte stores the first pixel in its high nibble and the second in its low nibble:
 
 ```text
-High nibble = first pixel
-Low nibble  = second pixel
+byte = (first_pixel << 4) | second_pixel
 ```
 
-Example byte:
+For pixel `(x, y)`, the stream index is `y * width + x`; the byte index is integer division by 2. Even stream indices use the high nibble. With odd image widths, a byte may contain the last pixel of one row and the first of the next.
+
+## Size
 
 ```text
-0010 0001
+pixel_count = width * height
+raw_bytes = ceil(pixel_count / 2)
+base64_characters = 4 * ceil(raw_bytes / 3)
 ```
 
-Represents:
+If the total pixel count is odd, the last low nibble is unused. Pad it with zero; it is not rendered.
 
-| Nibble | Value | Meaning |
-|---|---|---|
-| 0010 | 2 | yellow |
-| 0001 | 1 | white |
+| Dimensions | Pixels | Raw bytes | Base64 characters |
+|---|---|---|---|
+| 2 × 2 | 4 | 2 | 4 |
+| 3 × 1 | 3 | 2 | 4 |
+| 100 × 100 | 10,000 | 5,000 | 6,668 |
+| 792 × 272 | 215,424 | 107,712 | 143,616 |
 
----
+A full-display packed image exceeds the firmware's 128 KiB response-body limit once Base64 encoded, even before JSON overhead. Splitting it into commands inside one response does not reduce that total. Prefer drawing commands and smaller image regions.
 
-# Image Data Flow
+## Palette and transparency
 
-```text
-Image
-  ↓
-Indexed pixels
-  ↓
-Packed 4-bit pixels
-  ↓
-Binary byte stream
-  ↓
-Base64 encoding
-  ↓
-JSON transport
-```
+Use 0 black, 1 white, 2 yellow, 3 red, and 4 transparent. The default skip index is 4; the command can override it with `transparent`. The display does not support fractional alpha.
 
----
+For a 2 × 2 image containing black, white, yellow, transparent, the bytes are `01 24`, encoded as `ASQ=`. A 3 × 1 image containing black, white, red can use bytes `01 30`, encoded as `ATA=`.
 
-# Base64 Encoding
+See [Draw Image](Draw-Image) and [Color Palette](Color-Palette).
 
-The binary pixel stream is Base64 encoded before transport.
+## Implementation references
 
-Example:
-
-```json
-{
-  "data": "BASE64_DATA"
-}
-```
-
-Renderers should:
-
-1. Decode Base64
-2. Unpack pixel nibbles
-3. Convert palette indexes to colors
-4. Render pixels sequentially
-
----
-
-# Transparency
-
-Palette value `4` represents transparency.
-
-Transparent pixels:
-
-- Are skipped during rendering
-- Do not overwrite framebuffer contents
-
-Example:
-
-| Pixel Value | Behavior |
-|---|---|
-| 0–3 | Draw pixel |
-| 4 | Skip pixel |
-
----
-
-# Image Dimensions
-
-Image dimensions are provided separately:
-
-```json
-{
-  "width": 100,
-  "height": 100
-}
-```
-
-The renderer uses these values to determine:
-
-- Row width
-- Pixel count
-- Buffer traversal
-
----
-
-# Example
-
-```json
-{
-  "cmd": "draw_image",
-  "args": {
-    "x": 100,
-    "y": 0,
-    "width": 100,
-    "height": 100,
-    "data": "BASE64_DATA"
-  }
-}
-```
-
----
-
-# Renderer Recommendations
-
-Renderers should:
-
-- Validate decoded data length
-- Ignore invalid pixel indexes safely
-- Prevent framebuffer overflow
-- Skip transparent pixels
-- Handle malformed Base64 safely
-
----
-
-# Data Size Calculation
-
-Because each pixel uses 4 bits:
-
-```text
-pixels / 2 = bytes
-```
-
-Example:
-
-| Resolution | Pixel Count | Raw Bytes |
-|---|---|---|
-| 100×100 | 10,000 | 5,000 bytes |
-
-Base64 encoding increases payload size slightly.
-
-# Related Pages
-
-- [draw_image](Draw-Image)
-- [Color Palette](Color-Palette)
-- [Protocol Overview](Protocol-Overview)
-- [Protocol Structure](Protocol-Structure)
+- [Arduino/src/core/command/draw_image.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/draw_image.cpp)
+- [Server/PHP/lib/image.php](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Server/PHP/lib/image.php)

@@ -1,53 +1,20 @@
 # draw_line
 
-Draws a line between two points.
+Draw a line between two points.
 
----
+## Arguments
 
-# Arguments
+All listed arguments are required.
 
-| Name | Type | Description |
+| Name | Type | Meaning |
 |---|---|---|
-| x_start | int | Start X coordinate |
-| y_start | int | Start Y coordinate |
-| x_end | int | End X coordinate |
-| y_end | int | End Y coordinate |
-| color | string | `white`, `black`, `red`, `yellow` |
-| width | string | Line thickness |
-| style | string | `solid`, `dotted` |
+| `x_start, y_start` | integer | Start point |
+| `x_end, y_end` | integer | End point |
+| `color` | string | Opaque palette color |
+| `width` | string | 1x1, 2x2, 3x3, or 4x4 |
+| `style` | string | solid or dotted |
 
----
-
-# Styles
-
-| Style | Description |
-|---|---|
-| solid | Continuous line |
-| dotted | Repeated dotted pattern |
-
----
-
-# Width Modes
-
-| Width | Description |
-|---|---|
-| `1x1` | Thin line |
-| `2x2` | Medium thickness |
-| `3x3` | Thick line |
-| `4x4` | Extra thick line |
-
----
-
-# Notes
-
-- Lines are rendered from the start coordinate to the end coordinate
-- Dotted spacing is renderer-defined
-- Drawing outside display bounds may be clipped
-- Existing pixels may be overwritten
-
----
-
-# Example
+## Example
 
 ```json
 {
@@ -64,10 +31,13 @@ Draws a line between two points.
 }
 ```
 
----
+## Behavior
 
-# Related Pages
+Both endpoints must be inside the display; an out-of-bounds endpoint rejects the command instead of clipping the line. Width selects the canvas point-thickness mode. Dotted gaps are painted white by the current canvas, rather than left transparent.
 
-- [Command Reference](Command-Reference)
-- [Protocol Overview](Protocol-Overview)
-- [Color Palette](Color-Palette)
+See [Command Reference](Command-Reference), [Color Palette](Color-Palette), and [Renderer Notes](Renderer-Notes).
+
+## Implementation references
+
+- [Arduino/src/core/command/draw_line.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/draw_line.cpp)
+- [Arduino/src/canvas/gui_paint.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/canvas/gui_paint.cpp)

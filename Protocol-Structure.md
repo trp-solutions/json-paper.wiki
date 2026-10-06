@@ -1,222 +1,52 @@
-# Protocol Structure
+# Protocol structure
 
-The JSON Drawing Protocol uses a simple structured JSON payload containing metadata and an ordered list of drawing commands.
+## Root object
 
----
-
-# Root Object
-
-A protocol payload consists of a single JSON object:
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `version` | string | Yes | Exactly `"2.0"` |
+| `commands` | array | Yes | Ordered command objects |
 
 ```json
 {
-  "version": "1.0",
+  "version": "2.0",
   "commands": []
 }
 ```
 
----
+An empty array is a valid document shape. On the physical device, an empty command list causes the refresh to be skipped and the existing display to be kept. To blank the screen, send `clear` explicitly.
 
-# Fields
+## Command object
 
-| Field | Type | Required | Description |
+| Field | Type | Required | Meaning |
 |---|---|---|---|
-| version | string | Yes | Protocol version |
-| commands | array | Yes | Ordered list of drawing commands |
-
----
-
-# version
-
-Specifies the protocol version used by the payload.
-
-Example:
+| `cmd` | string | Yes | Registered command identifier |
+| `args` | object | Yes | Arguments described on the command page |
 
 ```json
 {
-  "version": "1.0"
-}
-```
-
-## Notes
-
-- Renderers may reject unsupported versions
-- Future versions may introduce additional features
-- Version values are treated as strings
-
----
-
-# commands
-
-Contains an ordered array of drawing commands.
-
-Example:
-
-```json
-{
-  "commands": [
-    {
-      "cmd": "clear",
-      "args": {
-        "color": "white"
-      }
-    }
-  ]
-}
-```
-
-Commands execute sequentially from first to last.
-
----
-
-# Command Object Structure
-
-Each command is represented as an object:
-
-```json
-{
-  "cmd": "draw_line",
-  "args": {}
-}
-```
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| cmd | string | Yes | Command identifier |
-| args | object | Yes | Command arguments |
-
----
-
-# cmd
-
-The `cmd` field specifies the command type.
-
-Example:
-
-```json
-{
-  "cmd": "draw_rectangle"
-}
-```
-
-See:
-
-- [Command Reference](Command-Reference)
-
----
-
-# args
-
-The `args` object contains command-specific parameters.
-
-Example:
-
-```json
-{
+  "cmd": "clear",
   "args": {
-    "x_start": 0,
-    "y_start": 0,
-    "x_end": 100,
-    "y_end": 100
+    "color": "white"
   }
 }
 ```
 
-Argument structure depends on the command type.
+Command examples on individual reference pages are objects to insert into `commands`; they are not complete endpoint responses. Send integers as JSON numbers, flags as booleans, and names/text as strings. Rich text uses a nested `spans` array.
 
----
+## Limits and failures
 
-# Sequential Execution
+- The firmware request reader limits the response body to 128 KiB. PHP and Java JSON serialization helpers also enforce a 128 KiB document limit.
+- Return valid UTF-8 JSON with the exact string version `"2.0"`.
+- Unsupported versions are rejected. Unknown commands are skipped or logged.
+- Invalid arguments can skip a command; a parse/type error in the emulator can reject the whole document. Validation is not identical between targets.
+- Use well-formed, bounded arguments; the parser is not a substitute for server-side validation.
 
-Commands execute in array order.
+See [Command Reference](Command-Reference), [Draw Text](Draw-Text), and [Renderer Notes](Renderer-Notes).
 
-Example:
+## Implementation references
 
-```json
-{
-  "commands": [
-    {
-      "cmd": "clear",
-      "args": {
-        "color": "white"
-      }
-    },
-    {
-      "cmd": "draw_line",
-      "args": {
-        "x_start": 0,
-        "y_start": 0,
-        "x_end": 100,
-        "y_end": 100,
-        "color": "black",
-        "width": "1x1",
-        "style": "solid"
-      }
-    }
-  ]
-}
-```
-
-Later commands may overwrite pixels produced by earlier commands.
-
----
-
-# Minimal Valid Payload
-
-Example minimal payload:
-
-```json
-{
-  "version": "1.0",
-  "commands": []
-}
-```
-
----
-
-# Example Payload
-
-```json
-{
-  "version": "1.0",
-  "commands": [
-    {
-      "cmd": "clear",
-      "args": {
-        "color": "white"
-      }
-    },
-    {
-      "cmd": "draw_string",
-      "args": {
-        "x": 10,
-        "y": 10,
-        "text": "Hello world",
-        "font": "font16",
-        "foreground": "black",
-        "background": "transparent"
-      }
-    }
-  ]
-}
-```
-
----
-
-# Renderer Recommendations
-
-Renderers should:
-
-- Process commands sequentially
-- Ignore unsupported commands safely
-- Ignore invalid arguments where possible
-- Continue processing remaining commands after recoverable errors
-
----
-
-# Related Pages
-
-- [Protocol Overview](Protocol-Overview)
-- [Command Reference](Command-Reference)
-- [Color Palette](Color-Palette)
-- [Image Encoding](Image-Encoding)
+- [Arduino/src/network/request.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/network/request.cpp)
+- [Emulator/src/network/request.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Emulator/src/network/request.cpp)
+- [Server/PHP/lib/Display.php](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Server/PHP/lib/Display.php)
+- [Server/Java/src/main/java/solutions/trp/jsonpaper/Display.java](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Server/Java/src/main/java/solutions/trp/jsonpaper/Display.java)

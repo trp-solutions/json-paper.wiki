@@ -1,54 +1,20 @@
 # draw_rectangle
 
-Draws a rectangle using two corner coordinates.
+Draw a rectangle.
 
----
+## Arguments
 
-# Arguments
+All listed arguments are required.
 
-| Name | Type | Description |
+| Name | Type | Meaning |
 |---|---|---|
-| x_start | int | Top-left X coordinate |
-| y_start | int | Top-left Y coordinate |
-| x_end | int | Bottom-right X coordinate |
-| y_end | int | Bottom-right Y coordinate |
-| color | string | `white`, `black`, `red`, `yellow` |
-| width | string | Border thickness |
-| fill | string | `empty`, `full` |
+| `x_start, y_start` | integer | Top-left corner |
+| `x_end, y_end` | integer | Bottom-right corner |
+| `color` | string | Opaque palette color |
+| `width` | string | 1x1, 2x2, 3x3, or 4x4 |
+| `fill` | string | empty for outline; full for filled |
 
----
-
-# Fill Modes
-
-| Fill | Description |
-|---|---|
-| empty | Draws border only |
-| full | Draws a filled rectangle |
-
----
-
-# Width Modes
-
-| Width | Description |
-|---|---|
-| `1x1` | Thin border |
-| `2x2` | Medium border |
-| `3x3` | Thick border |
-| `4x4` | Extra thick border |
-
----
-
-# Notes
-
-- Coordinates define opposite corners of the rectangle
-- Rectangles include both start and end coordinates
-- Filled rectangles overwrite all pixels inside the region
-- Rendering outside display bounds may be clipped
-- Existing pixels may be overwritten
-
----
-
-# Example
+## Example
 
 ```json
 {
@@ -65,10 +31,13 @@ Draws a rectangle using two corner coordinates.
 }
 ```
 
----
+## Behavior
 
-# Related Pages
+Use ordered corners inside the display. Outline boundary lines include both endpoints; stroke width can extend beyond the nominal boundary. Filled rectangles use horizontal scan lines with an exclusive final Y row: at width `1x1`, X runs through `x_end`, but Y stops before `y_end`. Do not substitute `clear_window` when exact edge behavior matters.
 
-- [Command Reference](Command-Reference)
-- [Protocol Overview](Protocol-Overview)
-- [Color Palette](Color-Palette)
+See [Command Reference](Command-Reference), [Color Palette](Color-Palette), and [Renderer Notes](Renderer-Notes).
+
+## Implementation references
+
+- [Arduino/src/core/command/draw_rectangle.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/draw_rectangle.cpp)
+- [Arduino/src/canvas/gui_paint.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/canvas/gui_paint.cpp)

@@ -1,148 +1,70 @@
-The device can operate in two modes:
+# Arduino overview
 
-Normal Mode - Connects to a configured WiFi network and periodically updates the display.
-Configuration Mode - Creates a WiFi access point and web interface that allows users to configure WiFi credentials.
+The device has a configuration access point and a normal refresh/deep-sleep cycle. It does not continuously poll a refresh timer in the main loop.
 
----
+## Configuration
 
-# System Startup Flow
+On first boot without saved WiFi credentials, or on GPIO0 button wake from deep sleep, the device enters configuration mode.
 
-The following diagram illustrates the overall startup process of the device.
+1. Join the access point named by `CONFIG_AP_SSID` using the configured AP password.
+2. Open `http://192.48.56.2/` while connected to that access point.
+3. Enter the target WiFi SSID/password, HTTP or HTTPS JSON endpoint, and cron schedule.
+4. Save. The access point stops and the device attempts the normal refresh cycle.
 
-After power on, the device either enters configuration mode when the button is pressed or attempts to connect using previously saved WiFi credentials. Once connected, the display update process begins.
+SSID must contain 1–32 characters; the form requires a password of 8–63 characters. Leaving the password blank keeps the saved password. Open networks are not supported by this form. The endpoint must include `http://` or `https://`.
 
-```mermaid
-flowchart TD
-    A[Power On] --> B[Wait for Button]
+Settings are stored with ESP32 Preferences under namespace `json-paper`. The stored fields include SSID, password, endpoint, and cron. On startup, older raw-form EEPROM credentials can be migrated when no current settings record is loaded.
 
-    B --> C{Button Pressed?}
+The default endpoint serves the repository's `Server/hello-world.json`. The default schedule is `0 * * * *`.
 
-    C -->|Yes| D[Start Access Point]
-    D --> E[User enters WiFi credentials]
-    E --> F[Save credentials to EEPROM]
-
-    F --> G[Connect to WiFi]
-
-    C -->|No| G
-
-    G --> H{Connected?}
-
-    H -->|No| I[LED Error State]
-    H -->|Yes| L[updateDisplay]
-```
-
----
-
-# Main Loop
-
-The `loop()` function is the central controller of the application. It continuously evaluates the current device state and determines which actions should be performed.
-
-Its responsibilities include:
-
-- Handling button interactions.
-- Managing WiFi connectivity.
-- Triggering display refreshes.
-- Running the configuration access point.
-- Updating status LEDs.
+## Refresh cycle
 
 ```mermaid
 flowchart TD
-    A[loop] --> B{canClickBtn?}
-
-    B -->|Yes| C[ButtonClick]
-    B -->|No| D
-
-    C --> D
-
-    D{Not canClickBtn AND Not configMode AND Not connectFail OR isSaved?}
-
-    D -->|No| E
-    D -->|Yes| F{WiFi Connected?}
-
-    F -->|No| G[WiFiConnect]
-    F -->|Yes| H
-
-    G --> H
-
-    H{EPD refresh timer expired?}
-
-    H -->|Yes| I[updateDisplay]
-    H -->|No| E
-
-    I --> E
-
-    E{configMode?}
-
-    E -->|Yes| J[APConnect]
-    E -->|No| K[End Loop]
-
-    J --> L{isSaved?}
-
-    L -->|No| M[updateLED]
-    L -->|Yes| K
-
-    M --> K
+    A[Boot or wake] --> B[Load settings]
+    B --> C{Button wake or no WiFi credentials?}
+    C -->|Yes| D[Configuration access point]
+    D --> E[Save settings]
+    E --> F[Connect to WiFi]
+    C -->|No| F
+    F --> G{Connected and clock valid?}
+    G -->|Yes| H[Fetch and parse protocol 2.0 JSON]
+    H --> I[Render and refresh if commands exist]
+    I --> J[Calculate next cron occurrence]
+    J --> K[Deep sleep]
+    G -->|No| L[Choose next schedule or retry delay]
+    L --> K
+    K --> A
 ```
 
----
+The device starts NTP synchronization and can use an already valid retained clock. Without a trustworthy clock it sleeps for 15 minutes before retrying. A failed WiFi connection sleeps until the next cron occurrence when the clock is valid, otherwise for the same 15-minute retry delay.
 
-# ButtonClick
+Commands are fetched and parsed before the framebuffer is allocated. If no commands are returned, the existing display is kept. After rendering, the panel is put to sleep and powered down. Deep sleep disables WiFi and enables timer and GPIO0 wake sources.
 
-The `ButtonClick()` function monitors the state of the physical configuration button.
+## Schedule syntax
 
-When the button is released, the device enters configuration mode, clears the current connection state, and disconnects from WiFi. This allows new WiFi credentials to be configured through the access point web interface.
+Schedules use Copenhagen local time with CET/CEST daylight-saving rules. The timezone is compiled into firmware, not a form setting.
 
-```mermaid
-flowchart TD
-    A[ButtonClick] --> B[Read button state]
+| Field | Allowed values |
+|---|---|
+| Minute | 0–59 or `*` |
+| Hour | 0–23 or `*` |
+| Day of month | 1–31 or `*` |
+| Month | 1–12 or `*` |
+| Weekday | 0–6 or `*`; Sunday is 0 |
 
-    B --> C{Released? LOW -> HIGH}
+Only a single integer or `*` is accepted in each of the five fields. Lists, ranges, names, and steps such as `*/15` are not supported. If both day of month and weekday are specified, either may match.
 
-    C -->|Yes| D[Enable config mode]
-    D --> E[isSaved = false]
-    E --> F[Disconnect WiFi]
+| Schedule | Meaning |
+|---|---|
+| `0 * * * *` | Every hour on the hour |
+| `30 8 * * *` | Daily at 08:30 local time |
+| `0 9 * * 1` | Mondays at 09:00 local time |
 
-    C -->|No| G
+The next scheduled time is calculated after the refresh completes. Normal boot and completion of provisioning run a refresh cycle before sleeping to the next scheduled time.
 
-    F --> G
+See [Hardware and Setup](Hardware-and-Setup), [Protocol Structure](Protocol-Structure), and [Troubleshooting](Troubleshooting).
 
-    G{State changed OR previous HIGH?}
+## Implementation references
 
-    G -->|Yes| H[canClickBtn = false]
-    G -->|No| I[Return]
-```
-
----
-
-# Display Update Process
-
-The `updateDisplay()` function is responsible for retrieving content from the server and rendering it on the e-paper display.
-
-The process consists of:
-
-- Fetching JSON from the configured endpoint.
-- Parsing the received JSON document.
-- Converting the JSON data into drawing commands.
-- Executing the generated drawing commands.
-- Updating the refresh timer.
-
-If the JSON request fails, the update process is aborted and an error is logged.
-
-```mermaid
-flowchart TD
-    A[updateDisplay] --> B[Fetch JSON]
-    B --> C{Fetch Successful?}
-
-    C -->|No| D[Log Error]
-    D --> E[Return]
-
-    C -->|Yes| F[Parse JSON]
-
-    F --> H[Convert JSON to Draw Commands]
-
-    H --> I[Execute Draw Commands]
-
-    I --> J[Set Refresh Timer]
-
-    J --> K[Return]
-```
+- [Arduino/Arduino.ino](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/Arduino.ino)

@@ -1,98 +1,26 @@
-# Command Reference
+# Command reference
 
-This page provides an index of all drawing commands supported by the JSON Drawing Protocol.
+These are all 12 commands registered in the current shared renderer. Each command uses `{"cmd": "name", "args": {...}}` inside a protocol 2.0 document.
 
-Each command has its own dedicated documentation page containing:
-
-- Description
-- Arguments
-- Rendering behavior
-- Examples
-- Notes
-- Renderer considerations
-
----
-
-# Command Structure
-
-All commands follow the same basic structure:
-
-```json
-{
-  "cmd": "command_name",
-  "args": {}
-}
-```
-
-| Field | Description |
+| Command | Purpose |
 |---|---|
-| cmd | Command identifier |
-| args | Command-specific arguments |
+| [clear](Clear) | Fill the entire framebuffer |
+| [clear_window](Clear-Window) | Fill a rectangular region |
+| [set_rotate](Set-Rotate) | Set rotation for subsequent drawing |
+| [set_mirroring](Set-Mirroring) | Set mirroring for subsequent drawing |
+| [set_pixel](Set-Pixel) | Set one pixel |
+| [draw_point](Draw-Point) | Draw a point or block |
+| [draw_line](Draw-Line) | Draw a line between two points |
+| [draw_rectangle](Draw-Rectangle) | Draw a rectangle |
+| [draw_circle](Draw-Circle) | Draw a circle |
+| [draw_pie_slice](Draw-Pie-Slice) | Draw a filled circular sector |
+| [draw_image](Draw-Image) | Draw Base64-packed indexed pixels |
+| [draw_text](Draw-Text) | Draw bounded UTF-8 rich text |
 
-See:
+`draw_string` is a removed v1 command. See [Versioning](Versioning) for migration.
 
-- [Protocol Structure](Protocol-Structure)
+Commands execute sequentially. Colors, bounds, required fields, and rendering limits are command-specific; helper-library defaults do not make a wire argument optional.
 
----
+## Implementation references
 
-# Display Commands
-
-Commands related to framebuffer clearing and region operations.
-
-| Command | Description |
-|---|---|
-| [clear](Clear) | Clears the entire display |
-| [clear_window](Clear-Window) | Clears a rectangular region |
-
----
-
-# Primitive Drawing Commands
-
-Commands used for drawing geometric primitives.
-
-| Command | Description |
-|---|---|
-| [draw_point](Draw-Point) | Draws a pixel or block |
-| [draw_line](Draw-Line) | Draws a line between two points |
-| [draw_rectangle](Draw-Rectangle) | Draws a rectangle |
-| [draw_circle](Draw-Circle) | Draws a circle |
-
----
-
-# Text Rendering Commands
-
-Commands used for rendering text and numeric values.
-
-| Command | Description |
-|---|---|
-| [draw_string](Draw-String) | Draws a text string |
-
----
-
-# Image Commands
-
-Commands related to indexed image rendering.
-
-| Command | Description |
-|---|---|
-| [draw_image](Draw-Image) | Draws a packed indexed image |
-
----
-
-# Rendering Rules
-
-All commands follow these rendering rules:
-
-- Commands execute sequentially
-- Later commands overwrite earlier pixels
-- Drawing outside bounds may be clipped
-- Transparent pixels are skipped where supported
-
----
-
-# Related Pages
-
-- [Protocol Overview](Protocol-Overview)
-- [Protocol Structure](Protocol-Structure)
-- [Color Palette](Color-Palette)
-- [Image Encoding](Image-Encoding)
+- [Arduino/src/e-paper/paper_command.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/e-paper/paper_command.cpp)

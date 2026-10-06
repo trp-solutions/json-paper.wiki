@@ -1,119 +1,20 @@
-# Color Palette
+# Color palette
 
-The JSON Drawing Protocol uses a fixed indexed color palette for rendering operations.
-
-Colors are represented internally using palette indexes.
-
----
-
-# Palette Table
-
-| Index | Color | Description |
+| Image index | Name | Meaning |
 |---|---|---|
-| 0 | black | Solid black |
-| 1 | white | Solid white |
-| 2 | yellow | Solid yellow |
-| 3 | red | Solid red |
-| 4 | transparent | Reserved transparency value |
+| 0 | `black` | Black |
+| 1 | `white` | White |
+| 2 | `yellow` | Yellow |
+| 3 | `red` | Red |
+| 4 | `transparent` | Default image skip index |
 
----
+Primitive color arguments accept only `black`, `white`, `yellow`, and `red`. `transparent` is not registered by the primitive color parser.
 
-# Usage
+For [Draw Text](Draw-Text), the background can be `transparent`; span colors should be one of the four opaque colors. For [Draw Image](Draw-Image), transparency is selected by an integer palette index, default 4. A skipped pixel preserves existing framebuffer content. There is no partial alpha blending on the device.
 
-Most drawing commands use color names directly:
+Indices 5–15 are not defined drawing colors. Four-bit storage capacity does not mean the display has 16 colors. Do not use undefined indices as visible pixels.
 
-```json
-{
-  "cmd": "draw_line",
-  "args": {
-    "color": "black"
-  }
-}
-```
+## Implementation references
 
-Internally, renderers may map these names to palette indexes.
-
----
-
-# Supported Color Names
-
-The following color identifiers are valid:
-
-| Name |
-|---|
-| black |
-| white |
-| yellow |
-| red |
-| transparent |
-
----
-
-# Transparency
-
-The `transparent` palette entry is primarily used by:
-
-- [draw_image](draw_image)
-
-Transparent pixels:
-
-- Are skipped during rendering
-- Do not overwrite existing framebuffer contents
-
-Example:
-
-```json
-{
-  "cmd": "draw_image",
-  "args": {
-    "transparent": 4
-  }
-}
-```
-
----
-
-# Indexed Rendering
-
-Images use indexed pixel values instead of direct color values.
-
-Example packed pixel values:
-
-| Value | Meaning |
-|---|---|
-| 0 | black |
-| 1 | white |
-| 2 | yellow |
-| 3 | red |
-| 4 | transparent |
-
-See:
-
-- [Image Encoding](Image-Encoding)
-
----
-
-# Renderer Notes
-
-Renderer implementations may internally:
-
-- Map indexes differently
-- Convert colors to display-specific formats
-- Dither unsupported colors
-- Ignore unsupported palette entries
-
-However, protocol-level color identifiers should remain consistent.
-
-Current protocol version:
-
-```text
-1.0
-```
-
----
-
-# Related Pages
-
-- [Protocol Overview](Protocol-Overview)
-- [Image Encoding](Image-Encoding)
-- [draw_image](Draw-Image)
+- [Arduino/src/e-paper/paper_command.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/e-paper/paper_command.cpp)
+- [Arduino/src/core/command/draw_image.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/draw_image.cpp)

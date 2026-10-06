@@ -1,122 +1,50 @@
-# Protocol Overview
+# Protocol overview
 
-The JSON Drawing Protocol is a lightweight sequential rendering protocol designed for embedded displays and indexed-color graphics systems.
+A server returns a JSON document containing an ordered list of commands. The device fetches it over HTTP or HTTPS, builds drawing commands, renders a framebuffer, and refreshes the display. The desktop emulator fetches the same format.
 
-The protocol represents drawing operations as ordered JSON commands executed by a renderer.
+Commands run in order. Later drawing can overwrite earlier pixels. There are no retained objects, layers, or animation commands. Rotation and mirroring alter subsequent drawing state.
 
----
+The normal display is 792 pixels wide and 272 pixels high. Coordinates are integers measured from the top-left, with X increasing right and Y increasing down. See [Renderer Notes](Renderer-Notes) for command-specific offsets and bounds behavior.
 
-# Core Concepts
-
-## Sequential Rendering
-
-Commands execute in order.
-
-Later commands overwrite pixels drawn by earlier commands.
-
-Example:
+The drawing colors are black, white, yellow, and red. Transparency is supported for text backgrounds and packed image pixels, not as a general primitive color.
 
 ```json
 {
-  "version": "1.0",
+  "version": "2.0",
   "commands": [
     {
       "cmd": "clear",
       "args": {
         "color": "white"
       }
+    },
+    {
+      "cmd": "draw_text",
+      "args": {
+        "x": 20,
+        "y": 20,
+        "width": 740,
+        "height": 70,
+        "spans": [
+          {
+            "text": "Hello, JSON Paper!",
+            "family": "helvetica",
+            "weight": "regular",
+            "size": 32,
+            "color": "black"
+          }
+        ]
+      }
     }
   ]
 }
 ```
 
----
+Serve the JSON body directly with `Content-Type: application/json`. Use a reachable endpoint returning HTTP 200; an HTML page linking to JSON is not a drawing document.
 
-# Protocol Structure
+See [Protocol Structure](Protocol-Structure), [Command Reference](Command-Reference), [Examples](Examples), and [Versioning](Versioning).
 
-A payload consists of:
+## Implementation references
 
-```json
-{
-  "version": "1.0",
-  "commands": []
-}
-```
-
-| Field | Description |
-|---|---|
-| version | Protocol version |
-| commands | Ordered list of drawing commands |
-
-See:
-
-- [Protocol Structure](Protocol-Structure)
-
----
-
-# Coordinate System
-
-The renderer uses a top-left origin coordinate system.
-
-```text
-(0,0) ─────────► X
-  │
-  ▼
-  Y
-```
-
----
-
-# Color System
-
-The protocol uses indexed colors internally.
-
-| Index | Color |
-|---|---|
-| 0 | black |
-| 1 | white |
-| 2 | yellow |
-| 3 | red |
-| 4 | transparent |
-
-See:
-
-- [Color Palette](Color-Palette)
-
----
-
-# Supported Commands
-
-For a complete list of supported drawing commands and their documentation, 
-
-See:
-
-- [Command Reference](Command-Reference)
-
----
-
-# Image Encoding
-
-Images use packed indexed pixel data with Base64 transport encoding.
-
-See:
-
-- [Image Encoding](Image-Encoding)
-
----
-
-# Renderer Notes
-
-Renderer behavior may vary slightly between implementations.
-
-See:
-
-- [Renderer Notes](Renderer-Notes)
-
----
-
-# Related Pages
-
-- [Command Reference](Command-Reference)
-- [Examples](Examples)
-- [Versioning](Versioning)
+- [Arduino/src/network/request.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/network/request.cpp)
+- [Emulator/src/network/request.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Emulator/src/network/request.cpp)

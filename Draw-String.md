@@ -1,75 +1,11 @@
-# draw_string
+# draw_string (removed)
 
-Draws a text string at a specified position.
+This page is retained for links to the old wiki. `draw_string` is not registered in the protocol 2.0 renderer. The `font8`, `font12`, `font16`, `font20`, and `font24` bitmap-font names are obsolete.
 
----
+Use [Draw Text](Draw-Text) with a positive-size text box and a `spans` array. Put the old `foreground` color in each span's `color`, and select the embedded family explicitly. A numeric size is not a pixel-identical replacement for the old bitmap font.
 
-# Arguments
+See [Versioning](Versioning) for a complete v2 example.
 
-| Name | Type | Description |
-|---|---|---|
-| x | int | X position |
-| y | int | Y position |
-| text | string | Text content |
-| font | string | `font8`, `font12`,`font16`, `font20`, `font24` |
-| foreground | string | `white`, `black`, `red`, `yellow` |
-| background | string | `white`, `black`, `red`, `yellow`, `transparent` |
+## Implementation references
 
----
-
-# Supported Fonts
-
-| Font | Description |
-|---|---|
-| `font8` | Extra small font |
-| `font12` | Small font |
-| `font16` | Medium font |
-| `font20` | Large font |
-| `font24` | Extra large font |
-
----
-
-# Color Behavior
-
-| Field | Description |
-|---|---|
-| foreground | Text color |
-| background | Background fill color |
-
-When `background` is set to `transparent`, existing pixels behind the text are preserved.
-
----
-
-# Notes
-
-- Text rendering begins at the specified coordinate
-- Character spacing and glyph rendering are renderer-defined
-- Unsupported characters may be ignored or replaced
-- Rendering outside display bounds may be clipped
-- Existing pixels may be overwritten depending on background mode
-
----
-
-# Example
-
-```json
-{
-  "cmd": "draw_string",
-  "args": {
-    "x": 10,
-    "y": 10,
-    "text": "Red, yellow, white and black",
-    "font": "font16",
-    "foreground": "black",
-    "background": "transparent"
-  }
-}
-```
-
----
-
-# Related Pages
-
-- [Command Reference](Command-Reference)
-- [Protocol Overview](Protocol-Overview)
-- [Color Palette](Color-Palette)
+- [Arduino/src/e-paper/paper_command.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/e-paper/paper_command.cpp)

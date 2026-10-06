@@ -1,53 +1,20 @@
 # draw_circle
 
-Draws a circle using a center coordinate and radius.
+Draw a circle.
 
----
+## Arguments
 
-# Arguments
+All listed arguments are required.
 
-| Name | Type | Description |
+| Name | Type | Meaning |
 |---|---|---|
-| x | int | Center X coordinate |
-| y | int | Center Y coordinate |
-| radius | int | Circle radius |
-| color | string | `white`, `black`, `red`, `yellow` |
-| width | string | Border thickness |
-| fill | string | `empty`, `full` |
+| `x, y` | integer | Center |
+| `radius` | integer | Nonnegative radius in pixels |
+| `color` | string | Opaque palette color |
+| `width` | string | 1x1, 2x2, 3x3, or 4x4 |
+| `fill` | string | empty for outline; full for filled |
 
----
-
-# Fill Modes
-
-| Fill | Description |
-|---|---|
-| empty | Draws border only |
-| full | Draws a filled circle |
-
----
-
-# Width Modes
-
-| Width | Description |
-|---|---|
-| `1x1` | Thin border |
-| `2x2` | Medium border |
-| `3x3` | Thick border |
-| `4x4` | Extra thick border |
-
----
-
-# Notes
-
-- The circle is rendered from the center coordinate
-- Radius is measured outward from the center point
-- Filled circles overwrite all pixels inside the circle
-- Rendering outside display bounds may be clipped
-- Existing pixels may be overwritten
-
----
-
-# Example
+## Example
 
 ```json
 {
@@ -63,10 +30,13 @@ Draws a circle using a center coordinate and radius.
 }
 ```
 
----
+## Behavior
 
-# Related Pages
+The center plus and minus the radius must be within the display on both axes. A circle crossing the display boundary is rejected. Width controls the outline mode; the filled-circle implementation uses single-pixel points regardless of the requested width.
 
-- [Command Reference](Command-Reference)
-- [Protocol Overview](Protocol-Overview)
-- [Color Palette](Color-Palette)
+See [Command Reference](Command-Reference), [Color Palette](Color-Palette), and [Renderer Notes](Renderer-Notes).
+
+## Implementation references
+
+- [Arduino/src/core/command/draw_circle.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/draw_circle.cpp)
+- [Arduino/src/canvas/gui_paint.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/canvas/gui_paint.cpp)

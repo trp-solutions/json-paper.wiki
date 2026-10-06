@@ -1,18 +1,16 @@
 # clear
 
-Clears the entire display with a solid color.
+Fill the entire framebuffer.
 
----
+## Arguments
 
-# Arguments
+All listed arguments are required.
 
-| Name | Type | Description |
+| Name | Type | Meaning |
 |---|---|---|
-| color | string | `black`, `white`, `yellow`, `red` |
+| `color` | string | black, white, yellow, or red |
 
----
-
-# Example
+## Example
 
 ```json
 {
@@ -23,21 +21,13 @@ Clears the entire display with a solid color.
 }
 ```
 
----
+## Behavior
 
-# Notes
+Clears all framebuffer pixels. Use this at the start of a document for an explicit background.
 
-- Clears the entire framebuffer
-- Existing pixels are overwritten
-- Color must be a valid palette color
+See [Command Reference](Command-Reference), [Color Palette](Color-Palette), and [Renderer Notes](Renderer-Notes).
 
-See:
+## Implementation references
 
-- [Color Palette](Color-Palette)
-
----
-
-# Related Pages
-
-- [Command Reference](Command-Reference)
-- [Protocol Overview](Protocol-Overview)
+- [Arduino/src/core/command/clear.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/clear.cpp)
+- [Arduino/src/canvas/gui_paint.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/canvas/gui_paint.cpp)

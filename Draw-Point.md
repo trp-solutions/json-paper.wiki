@@ -1,51 +1,19 @@
 # draw_point
 
-Draws a single pixel or a multi-pixel block.
+Draw a point or block.
 
----
+## Arguments
 
-# Arguments
+All listed arguments are required.
 
-| Name | Type | Description |
+| Name | Type | Meaning |
 |---|---|---|
-| x | int | X position |
-| y | int | Y position |
-| color | string | `white`, `black`, `red`, `yellow` |
-| width | string | `1x1`, `2x2`, `3x3`, `4x4` |
-| style | string | `around`, `rightup` |
+| `x, y` | integer | Position inside the display |
+| `color` | string | Opaque palette color |
+| `width` | string | 1x1, 2x2, 3x3, or 4x4 |
+| `style` | string | around or rightup |
 
----
-
-# Styles
-
-| Style | Description |
-|---|---|
-| around | Centered / symmetric block |
-| rightup | Biased toward the top right |
-
----
-
-# Width Modes
-
-| Width | Description |
-|---|---|
-| `1x1` | Single pixel |
-| `2x2` | 2×2 block |
-| `3x3` | 3×3 block |
-| `4x4` | 4×4 block |
-
----
-
-# Notes
-
-- The rendered shape depends on the selected `style`
-- Larger widths expand the rendered area around the target coordinate
-- Rendering outside display bounds may be clipped
-- Existing pixels may be overwritten
-
----
-
-# Example
+## Example
 
 ```json
 {
@@ -60,10 +28,13 @@ Draws a single pixel or a multi-pixel block.
 }
 ```
 
----
+## Behavior
 
-# Related Pages
+The width names select renderer modes. With width number N, `around` draws a centered square of side `2N - 1` (1, 3, 5, or 7 pixels). `rightup` draws an N × N block starting at the supplied coordinate and extending right and down in the current renderer, despite its name. The anchor must be inside the display.
 
-- [Command Reference](Command-Reference)
-- [Protocol Overview](Protocol-Overview)
-- [Color Palette](Color-Palette)
+See [Command Reference](Command-Reference), [Color Palette](Color-Palette), and [Renderer Notes](Renderer-Notes).
+
+## Implementation references
+
+- [Arduino/src/core/command/draw_point.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/core/command/draw_point.cpp)
+- [Arduino/src/canvas/gui_paint.cpp](https://github.com/trp-solutions/json-paper/blob/09a375cfbe746bca7eabb3b9f5c135ccd0ab1169/Arduino/src/canvas/gui_paint.cpp)
