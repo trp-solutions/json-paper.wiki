@@ -16,7 +16,6 @@ JSON Paper displays server-generated JSON on a four-color, 792 × 272 e-paper di
 - [Draw Text](Draw-Text) and [Fonts](Fonts)
 - [Color Palette](Color-Palette) and [Image Encoding](Image-Encoding)
 - [Renderer Notes](Renderer-Notes)
-- [Versioning and migration](Versioning)
 
 ## Implementation references
 
